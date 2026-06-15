@@ -1,61 +1,36 @@
+"""
+square.py — Square patrol mission (legacy example).
+
+Flies a 5 × 5 m square at 3 m altitude with a 2 s hover at each corner.
+"""
+
 from behaviors.takeoff import Takeoff
 from behaviors.goto import FlyTo
 from behaviors.hover import Hover
 from behaviors.land import Land
+from mission_executor import MissionExecutor
 
-from mission_executor import (
-    MissionExecutor
-)
+ALTITUDE = 3.0
 
 
-async def run(drone):
-
+async def run(drone) -> None:
     mission = [
+        Takeoff(drone, altitude=ALTITUDE),
 
-        Takeoff(
-            drone,
-            altitude=2
-        ),
+        FlyTo(drone, north=5.0, east=0.0, altitude=ALTITUDE),
+        Hover(2.0),
 
-        FlyTo(
-            drone,
-            5,
-            0,
-            2
-        ),
+        FlyTo(drone, north=5.0, east=5.0, altitude=ALTITUDE),
+        Hover(2.0),
 
-        Hover(2),
+        FlyTo(drone, north=0.0, east=5.0, altitude=ALTITUDE),
+        Hover(2.0),
 
-        FlyTo(
-            drone,
-            5,
-            5,
-            2
-        ),
+        FlyTo(drone, north=0.0, east=0.0, altitude=ALTITUDE),
+        Hover(2.0),
 
-        Hover(2),
-
-        FlyTo(
-            drone,
-            0,
-            5,
-            2
-        ),
-
-        Hover(2),
-
-        FlyTo(
-            drone,
-            0,
-            0,
-            2
-        ),
-
-        Land(drone)
+        Land(drone),
     ]
 
-    executor = MissionExecutor(
-        mission
-    )
-
+    executor = MissionExecutor(mission)
     await executor.run()
